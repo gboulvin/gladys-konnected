@@ -13,5 +13,13 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the Konnected integration, created from the Gladys JavaScript template.
+- Local connection to a Konnected panel (zone and pin firmware): wired sensors (door, window, motion, smoke, leak) as binary sensors, siren and relay outputs as switches.
+- Scene triggers `zone_triggered`, `zone_restored` and `panel_unreachable`; scene actions `set_output` and `refresh_panel`; dashboard widget `panel_status`.
+- Configuration button "Test the connection"; descriptions, texts and documentation in English, French, German and Spanish.
+- New cover image.
+
+### Removed
+
+- The template's demo devices, weather example, demo triggers, actions and widget.
 
 [Unreleased]: https://github.com/gboulvin/gladys-konnected/commits/main
