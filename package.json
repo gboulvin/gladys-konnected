@@ -1,6 +1,6 @@
 {
   "name": "gladys-konnected",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Konnected integration for Gladys Assistant: reuse the wired sensors of an old alarm.",
   "type": "module",
