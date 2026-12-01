@@ -1,33 +1,28 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeConfig, DEFAULT_CONFIG } from '../src/config.js';
+import { normalizeConfig, parseSensors, parseSwitches } from '../src/config.js';
 
-test('normalizeConfig returns the defaults when called with no argument', () => {
-  assert.deepEqual(normalizeConfig(), DEFAULT_CONFIG);
+test('normalizeConfig applies the defaults and clamps the values', () => {
+  const config = normalizeConfig();
+  assert.equal(config.port, 80);
+  assert.equal(config.api, 'zones');
+  assert.equal(config.scan_interval, 5);
+  assert.equal(normalizeConfig({ scan_interval: '1' }).scan_interval, 2);
+  assert.equal(normalizeConfig({ scan_interval: 999 }).scan_interval, 60);
+  assert.equal(normalizeConfig({ port: 'abc' }).port, 80);
+  assert.equal(normalizeConfig({ host: ' 10.0.0.2 ' }).host, '10.0.0.2');
+  assert.equal(normalizeConfig({ api: 'pins' }).api, 'pins');
 });
 
-test('normalizeConfig keeps user values over the defaults', () => {
-  const config = normalizeConfig({ latitude: 45.5, longitude: -73.6, unit: 'fahrenheit' });
-  assert.equal(config.latitude, 45.5);
-  assert.equal(config.longitude, -73.6);
-  assert.equal(config.unit, 'fahrenheit');
+test('parseSensors reads zone:type pairs and drops the invalid ones', () => {
+  assert.deepEqual(parseSensors('1:door, 2:Motion, 3, 4:bogus, 1:window, bad/zone:door'), [
+    { zone: '1', type: 'door' },
+    { zone: '2', type: 'motion' },
+    { zone: '3', type: 'door' },
+  ]);
+  assert.deepEqual(parseSensors(undefined), []);
 });
 
-test('normalizeConfig coerces numeric strings coming from a form', () => {
-  const config = normalizeConfig({ latitude: '48.8', longitude: '2.3', poll_frequency: '600' });
-  assert.equal(config.latitude, 48.8);
-  assert.equal(config.longitude, 2.3);
-  assert.equal(config.poll_frequency, 600);
-  assert.equal(typeof config.poll_frequency, 'number');
-});
-
-test('normalizeConfig falls back to the default for a missing numeric field', () => {
-  const config = normalizeConfig({ unit: 'celsius' });
-  assert.equal(config.poll_frequency, DEFAULT_CONFIG.poll_frequency);
-});
-
-test('GLADYS_PREFER_LOCAL defaults to true and only an explicit false disables it', () => {
-  assert.equal(normalizeConfig().GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: true }).GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: false }).GLADYS_PREFER_LOCAL, false);
+test('parseSwitches reads output zones once each', () => {
+  assert.deepEqual(parseSwitches('alarm, OUT;alarm,,'), [{ zone: 'alarm' }, { zone: 'out' }]);
 });

@@ -3,177 +3,590 @@
   "type": "device",
   "name": "Konnected",
   "description": {
-    "en": "Recycler les capteurs filaires d'une ancienne alarme",
-    "fr": "Intégration Konnected pour Gladys Assistant.",
-    "de": "Konnected-Integration für Gladys Assistant.",
-    "es": "Integración de Konnected para Gladys Assistant."
+    "en": "Reuse the wired sensors of an old alarm system via a Konnected panel",
+    "fr": "Réutilisez les capteurs filaires d'une ancienne alarme avec Konnected",
+    "de": "Verkabelte Sensoren einer alten Alarmanlage mit Konnected weiter nutzen",
+    "es": "Reutiliza los sensores cableados de una alarma antigua con Konnected"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-konnected:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-konnected/main/cover.png",
   "categories": ["security"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Enter the local address of your Konnected panel (see your router) and list the zones where sensors are wired. Everything stays on your home network.",
+        "fr": "Saisissez l'adresse locale de votre panneau Konnected (voir votre box) et listez les zones où sont câblés vos capteurs. Tout reste sur votre réseau local.",
+        "de": "Geben Sie die lokale Adresse Ihrer Konnected-Zentrale ein (siehe Router) und listen Sie die Zonen mit angeschlossenen Sensoren auf. Alles bleibt in Ihrem Heimnetz.",
+        "es": "Introduzca la dirección local de su central Konnected (vea su router) y liste las zonas con sensores cableados. Todo permanece en su red local."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://help.konnected.io",
+          "label": {
+            "en": "Konnected help",
+            "fr": "Aide Konnected",
+            "de": "Konnected-Hilfe",
+            "es": "Ayuda de Konnected"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
+      "key": "host",
+      "type": "string",
       "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "label": {
+        "en": "Panel address",
+        "fr": "Adresse du panneau",
+        "de": "Adresse der Zentrale",
+        "es": "Dirección de la central"
+      },
+      "description": {
+        "en": "IP address or host name of the panel on your network.",
+        "fr": "Adresse IP ou nom d’hôte du panneau sur votre réseau.",
+        "de": "IP-Adresse oder Hostname der Zentrale in Ihrem Netzwerk.",
+        "es": "Dirección IP o nombre de host de la central en su red."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      }
     },
     {
-      "key": "longitude",
+      "key": "port",
       "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
       "required": false,
-      "default": "celsius",
+      "default": 80,
+      "min": 1,
+      "max": 65535,
+      "label": {
+        "en": "Panel port",
+        "fr": "Port du panneau",
+        "de": "Port der Zentrale",
+        "es": "Puerto de la central"
+      },
+      "description": {
+        "en": "HTTP port of the panel API.",
+        "fr": "Port HTTP de l'API du panneau.",
+        "de": "HTTP-Port der Zentralen-API.",
+        "es": "Puerto HTTP de la API de la central."
+      }
+    },
+    {
+      "key": "auth_token",
+      "type": "secret",
+      "required": false,
+      "label": {
+        "en": "Access token",
+        "fr": "Jeton d'accès",
+        "de": "Zugangstoken",
+        "es": "Token de acceso"
+      },
+      "description": {
+        "en": "Only if your panel requires one (Bearer token).",
+        "fr": "Seulement si votre panneau en exige un (jeton Bearer).",
+        "de": "Nur wenn Ihre Zentrale eines verlangt (Bearer-Token).",
+        "es": "Solo si su central lo exige (token Bearer)."
+      }
+    },
+    {
+      "key": "api",
+      "type": "select",
+      "required": false,
+      "default": "zones",
+      "label": {
+        "en": "Panel firmware",
+        "fr": "Micrologiciel du panneau",
+        "de": "Firmware der Zentrale",
+        "es": "Firmware de la central"
+      },
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "zones",
+          "label": {
+            "en": "Zones (Alarm Panel, Pro)",
+            "fr": "Zones (Alarm Panel, Pro)",
+            "de": "Zonen (Alarm Panel, Pro)",
+            "es": "Zonas (Alarm Panel, Pro)"
+          }
+        },
+        {
+          "value": "pins",
+          "label": {
+            "en": "Pins (older ESP8266 boards)",
+            "fr": "Broches (anciennes cartes ESP8266)",
+            "de": "Pins (ältere ESP8266-Boards)",
+            "es": "Pines (placas ESP8266 antiguas)"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
-      },
+      "key": "sensors",
+      "type": "string",
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "label": {
+        "en": "Sensor zones",
+        "fr": "Zones des capteurs",
+        "de": "Sensorzonen",
+        "es": "Zonas de sensores"
+      },
+      "description": {
+        "en": "Comma-separated zone:type pairs. Types: door, window, motion, smoke, leak (door by default).",
+        "fr": "Paires zone:type séparées par des virgules. Types : door, window, motion, smoke, leak (door par défaut).",
+        "de": "Durch Komma getrennte Zone:Typ-Paare. Typen: door, window, motion, smoke, leak (Standard door).",
+        "es": "Pares zona:tipo separados por comas. Tipos: door, window, motion, smoke, leak (door por defecto)."
+      },
+      "placeholder": {
+        "en": "e.g. 1:door, 2:window, 3:motion",
+        "fr": "ex. 1:door, 2:window, 3:motion",
+        "de": "z. B. 1:door, 2:window, 3:motion",
+        "es": "p. ej. 1:door, 2:window, 3:motion"
+      }
+    },
+    {
+      "key": "switches",
+      "type": "string",
+      "required": false,
+      "label": {
+        "en": "Output zones (siren, relay)",
+        "fr": "Zones de sortie (sirène, relais)",
+        "de": "Ausgangszonen (Sirene, Relais)",
+        "es": "Zonas de salida (sirena, relé)"
+      },
+      "description": {
+        "en": "Comma-separated zones wired to a siren or a relay.",
+        "fr": "Zones reliées à une sirène ou un relais, séparées par des virgules.",
+        "de": "Durch Komma getrennte Zonen mit Sirene oder Relais.",
+        "es": "Zonas con sirena o relé, separadas por comas."
+      },
+      "placeholder": {
+        "en": "e.g. alarm, out",
+        "fr": "ex. alarm, out",
+        "de": "z. B. alarm, out",
+        "es": "p. ej. alarm, out"
+      }
+    },
+    {
+      "key": "scan_interval",
+      "type": "number",
+      "required": false,
+      "default": 5,
+      "min": 2,
+      "max": 60,
+      "label": {
+        "en": "Scan interval (s)",
+        "fr": "Intervalle de lecture (s)",
+        "de": "Leseintervall (s)",
+        "es": "Intervalo de lectura (s)"
+      },
+      "description": {
+        "en": "How often the panel is read, in seconds. A short delay reacts faster.",
+        "fr": "Fréquence de lecture du panneau, en secondes. Court = plus réactif.",
+        "de": "Wie oft die Zentrale gelesen wird, in Sekunden. Kürzer reagiert schneller.",
+        "es": "Cada cuánto se lee la central, en segundos. Más corto reacciona antes."
+      }
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "timeout_seconds": 15,
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      }
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "zone_triggered",
+      "label": {
+        "en": "Zone triggered",
+        "fr": "Zone déclenchée",
+        "de": "Zone ausgelöst",
+        "es": "Zona activada"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A wired sensor opened or detected something.",
+        "fr": "Un capteur filaire s’est ouvert ou a détecté quelque chose.",
+        "de": "Ein verkabelter Sensor hat sich geöffnet oder etwas erkannt.",
+        "es": "Un sensor cableado se abrió o detectó algo."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Sensor",
+            "fr": "Capteur",
+            "de": "Sensor",
+            "es": "Sensor"
+          }
         },
         {
-          "key": "target",
+          "key": "type",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Sensor type",
+            "fr": "Type de capteur",
+            "de": "Sensortyp",
+            "es": "Tipo de sensor"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "door",
+              "label": {
+                "en": "Door",
+                "fr": "Porte",
+                "de": "Tür",
+                "es": "Puerta"
+              }
+            },
+            {
+              "value": "window",
+              "label": {
+                "en": "Window",
+                "fr": "Fenêtre",
+                "de": "Fenster",
+                "es": "Ventana"
+              }
+            },
+            {
+              "value": "motion",
+              "label": {
+                "en": "Motion",
+                "fr": "Mouvement",
+                "de": "Bewegung",
+                "es": "Movimiento"
+              }
+            },
+            {
+              "value": "smoke",
+              "label": {
+                "en": "Smoke",
+                "fr": "Fumée",
+                "de": "Rauch",
+                "es": "Humo"
+              }
+            },
+            {
+              "value": "leak",
+              "label": {
+                "en": "Leak",
+                "fr": "Fuite",
+                "de": "Leck",
+                "es": "Fuga"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "zone",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          }
+        },
+        {
+          "key": "type",
+          "type": "string",
+          "label": {
+            "en": "Sensor type",
+            "fr": "Type de capteur",
+            "de": "Sensortyp",
+            "es": "Tipo de sensor"
+          }
+        }
+      ]
+    },
+    {
+      "key": "zone_restored",
+      "label": {
+        "en": "Zone restored",
+        "fr": "Zone rétablie",
+        "de": "Zone wiederhergestellt",
+        "es": "Zona restablecida"
+      },
+      "description": {
+        "en": "A wired sensor went back to its resting state.",
+        "fr": "Un capteur filaire est revenu à son état de repos.",
+        "de": "Ein verkabelter Sensor ist in den Ruhezustand zurückgekehrt.",
+        "es": "Un sensor cableado volvió a su estado de reposo."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Sensor",
+            "fr": "Capteur",
+            "de": "Sensor",
+            "es": "Sensor"
+          }
+        },
+        {
+          "key": "type",
+          "type": "multi_select",
+          "label": {
+            "en": "Sensor type",
+            "fr": "Type de capteur",
+            "de": "Sensortyp",
+            "es": "Tipo de sensor"
+          },
+          "options": [
+            {
+              "value": "door",
+              "label": {
+                "en": "Door",
+                "fr": "Porte",
+                "de": "Tür",
+                "es": "Puerta"
+              }
+            },
+            {
+              "value": "window",
+              "label": {
+                "en": "Window",
+                "fr": "Fenêtre",
+                "de": "Fenster",
+                "es": "Ventana"
+              }
+            },
+            {
+              "value": "motion",
+              "label": {
+                "en": "Motion",
+                "fr": "Mouvement",
+                "de": "Bewegung",
+                "es": "Movimiento"
+              }
+            },
+            {
+              "value": "smoke",
+              "label": {
+                "en": "Smoke",
+                "fr": "Fumée",
+                "de": "Rauch",
+                "es": "Humo"
+              }
+            },
+            {
+              "value": "leak",
+              "label": {
+                "en": "Leak",
+                "fr": "Fuite",
+                "de": "Leck",
+                "es": "Fuga"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "zone",
+          "type": "string",
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          }
+        },
+        {
+          "key": "type",
+          "type": "string",
+          "label": {
+            "en": "Sensor type",
+            "fr": "Type de capteur",
+            "de": "Sensortyp",
+            "es": "Tipo de sensor"
+          }
+        }
+      ]
+    },
+    {
+      "key": "panel_unreachable",
+      "label": {
+        "en": "Panel unreachable",
+        "fr": "Panneau injoignable",
+        "de": "Zentrale nicht erreichbar",
+        "es": "Central inaccesible"
+      },
+      "description": {
+        "en": "The panel stopped answering on the network.",
+        "fr": "Le panneau ne répond plus sur le réseau.",
+        "de": "Die Zentrale antwortet im Netzwerk nicht mehr.",
+        "es": "La central dejó de responder en la red."
+      },
+      "variables": [
+        {
+          "key": "host",
+          "type": "string",
+          "label": {
+            "en": "Panel address",
+            "fr": "Adresse du panneau",
+            "de": "Adresse der Zentrale",
+            "es": "Dirección de la central"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
-      },
+      "key": "set_output",
       "timeout_seconds": 15,
+      "label": {
+        "en": "Switch an output",
+        "fr": "Commander une sortie",
+        "de": "Ausgang schalten",
+        "es": "Controlar una salida"
+      },
+      "description": {
+        "en": "Turn a siren or relay output on or off.",
+        "fr": "Allume ou éteint une sortie sirène ou relais.",
+        "de": "Schaltet einen Sirenen- oder Relaisausgang ein oder aus.",
+        "es": "Enciende o apaga una salida de sirena o relé."
+      },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Output",
+            "fr": "Sortie",
+            "de": "Ausgang",
+            "es": "Salida"
+          },
           "required": true
+        },
+        {
+          "key": "state",
+          "type": "select",
+          "required": true,
+          "default": "on",
+          "label": {
+            "en": "State",
+            "fr": "État",
+            "de": "Zustand",
+            "es": "Estado"
+          },
+          "options": [
+            {
+              "value": "on",
+              "label": {
+                "en": "On",
+                "fr": "Allumé",
+                "de": "Ein",
+                "es": "Encendido"
+              }
+            },
+            {
+              "value": "off",
+              "label": {
+                "en": "Off",
+                "fr": "Éteint",
+                "de": "Aus",
+                "es": "Apagado"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "applied",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Orden enviada"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_panel",
+      "timeout_seconds": 15,
+      "label": {
+        "en": "Read the panel now",
+        "fr": "Lire le panneau maintenant",
+        "de": "Zentrale jetzt lesen",
+        "es": "Leer la central ahora"
+      },
+      "description": {
+        "en": "Read every zone right away.",
+        "fr": "Lit toutes les zones immédiatement.",
+        "de": "Liest sofort alle Zonen.",
+        "es": "Lee todas las zonas de inmediato."
+      },
+      "outputs": [
+        {
+          "key": "online",
+          "type": "boolean",
+          "label": {
+            "en": "Panel reachable",
+            "fr": "Panneau joignable",
+            "de": "Zentrale erreichbar",
+            "es": "Central accesible"
+          }
+        },
+        {
+          "key": "triggered_zones",
+          "type": "number",
+          "label": {
+            "en": "Triggered zones",
+            "fr": "Zones déclenchées",
+            "de": "Ausgelöste Zonen",
+            "es": "Zonas activadas"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "panel_status",
+      "icon": "shield",
+      "action_timeout_seconds": 15,
+      "label": {
+        "en": "Alarm zones",
+        "fr": "Zones de l'alarme",
+        "de": "Alarmzonen",
+        "es": "Zonas de la alarma"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Panel connection, triggered zones and live state of each sensor.",
+        "fr": "Connexion du panneau, zones déclenchées et état en direct des capteurs.",
+        "de": "Verbindung der Zentrale, ausgelöste Zonen und Live-Zustand der Sensoren.",
+        "es": "Conexión de la central, zonas activadas y estado en vivo de los sensores."
+      }
     }
   ]
 }

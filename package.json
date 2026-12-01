@@ -2,7 +2,7 @@
   "name": "gladys-konnected",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Konnected integration for Gladys Assistant: reuse the wired sensors of an old alarm.",
   "type": "module",
   "main": "index.js",
   "scripts": {

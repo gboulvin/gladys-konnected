@@ -1,12 +1,10 @@
 # Konnected
 
-Recycler les capteurs filaires d'une ancienne alarme
-
-_Intégration Konnected pour Gladys Assistant._
+Reuse the wired sensors of an old alarm system with a Konnected panel, locally (no cloud).
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 
-> Status: in development. Follow the progress in the [issues](https://github.com/gboulvin/gladys-konnected/issues).
+Local HTTP API of the panel, polled every few seconds: sensors, outputs, scene triggers/actions and a dashboard widget.
 
 ## Install
 
